@@ -1,0 +1,1283 @@
+{
+  "name": "Leave Request Part 2 (full)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Employee Leave Request",
+        "formDescription": "Submit a leave request",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Employee Name"
+            },
+            {
+              "fieldLabel": "Department",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Sales"
+                  },
+                  {
+                    "option": "IT"
+                  },
+                  {
+                    "option": "HR"
+                  },
+                  {
+                    "option": "Finance"
+                  },
+                  {
+                    "option": "Operations"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Leave Type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Annual"
+                  },
+                  {
+                    "option": "Sick"
+                  },
+                  {
+                    "option": "Unpaid"
+                  },
+                  {
+                    "option": "Emergency"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Start Date",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "End Date",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Annual Leave Balance",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Medical Certificate Attached",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0c447aca-2455-4db4-86dc-c6481345e71d",
+      "name": "Leave Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -2432,
+        -304
+      ],
+      "webhookId": "30edc88e-f792-4d92-a5c3-101555f530a4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5199a7fa-df5d-4c61-a7ba-aba68fcc9c4f",
+              "name": "employee_name",
+              "value": "={{ String($json['Employee Name'] ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a0969a4d-fe70-4c8f-89fe-4a936707fa2a",
+              "name": "annual_balance_before",
+              "value": "={{ Number($json['Annual Leave Balance']) }}",
+              "type": "number"
+            },
+            {
+              "id": "a68311d8-f930-4330-bbea-faef0d4be550",
+              "name": "request_reference",
+              "value": "={{ 'LV-' + $now.toFormat('yyyyMMdd') + '-' + Math.floor(1000 + Math.random() * 9000) }}",
+              "type": "string"
+            },
+            {
+              "id": "24cc9ab8-df03-47ad-a7ba-21020cbb5add",
+              "name": "leave_type",
+              "value": "={{ $json['Leave Type'] }}",
+              "type": "string"
+            },
+            {
+              "id": "2093634b-fcfa-4d03-bfce-ba9042422b7c",
+              "name": "department",
+              "value": "={{ $json['Department'] }}",
+              "type": "string"
+            },
+            {
+              "id": "d6d0a24a-e898-42c3-a3d7-c5d9eb9d2fd9",
+              "name": "start_date",
+              "value": "={{ $json['Start Date'] }}",
+              "type": "string"
+            },
+            {
+              "id": "76818140-ba34-4e7c-bb22-c91215bf2616",
+              "name": "end_date",
+              "value": "={{ $json['End Date'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7c89b9fe-ea93-43ac-b1b3-8ff809171789",
+              "name": "reason",
+              "value": "={{ String($json['Reason'] ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "43eda73a-cee3-40a6-a729-75b3ef8c90f8",
+              "name": "has_certificate",
+              "value": "={{ $json['Medical Certificate Attached'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7f3b61e7-3a93-4e94-be7e-d37efc6c4745",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2128,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3ca56119-d08d-4b37-a894-a532a92429a0",
+              "leftValue": "={{ $json.employee_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5ec6aa26-9db7-480f-b1b0-f50e51037307",
+              "leftValue": "={{ $json.start_date }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "25693eb9-5f8c-48e5-90bc-d04cc0d6144f",
+              "leftValue": "={{ $json.end_date }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c619162c-28b9-43c0-88f2-09f36adbcbd1",
+              "leftValue": "={{ new Date($json.end_date) >= new Date($json.start_date) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "60468a18-0058-45eb-8ee4-cbf79470047a",
+              "leftValue": "={{ $json.reason.length }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "511586db-305d-4736-bb15-306d8615daa3",
+      "name": "Valid Request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1872,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Request ' + $json.request_reference + ' is invalid: ' + [\n  !$json.employee_name ? 'Name is empty' : null,\n  !$json.start_date ? 'Start date missing' : null,\n  !$json.end_date ? 'End date missing' : null,\n  ($json.start_date && $json.end_date && new Date($json.end_date) < new Date($json.start_date)) ? 'End date is before start date' : null,\n  $json.reason.length < 10 ? 'Reason is shorter than 10 characters' : null\n].filter(x => x).join(', ') }}"
+      },
+      "id": "d3de822a-fcb1-456d-b5d1-251947b10b44",
+      "name": "Stop and Error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -1632,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getTimeBetweenDates",
+        "startDate": "={{ $json.start_date }}",
+        "endDate": "={{ $json.end_date }}",
+        "outputFieldName": "days_between",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "id": "335e7020-2230-40d6-8c33-ca93c6ef12d4",
+      "name": "Days Between",
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -1632,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d6f33fbb-1822-40a0-82b7-3f08862b9fd0",
+              "name": "leave_days",
+              "value": "={{ Math.round($json.days_between.days) + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "87adfc89-c542-4886-a7b7-c5088ec518c5",
+              "name": "balance_after_request",
+              "value": "={{ $json.leave_type === 'Annual' ? $json.annual_balance_before - (Math.round($json.days_between.days) + 1) : $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "c967605e-f36e-4fce-8988-d4db3bd7e0fc",
+              "name": "review_reason",
+              "value": "={{ Math.round($json.days_between.days) + 1 > 10 ? 'Leave longer than 10 days'\n : ($json.leave_type === 'Sick' && Math.round($json.days_between.days) + 1 > 2 && $json.has_certificate === 'No') ? 'Medical certificate missing'\n : ($json.leave_type === 'Emergency' && Math.round($json.days_between.days) + 1 > 3) ? 'Emergency leave exceeds 3 days'\n : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "ca5203cf-a34f-4c98-9502-51afdc976519",
+      "name": "Calculations",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1376,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a679310-f0e1-44dc-8e2b-451f41f79b16",
+              "leftValue": "={{ !($json.leave_type === 'Annual' && $json.balance_after_request < 0) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "20cf5937-1481-4e75-b694-0ef80c01c01d",
+      "name": "Balance OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "46079bc5-c174-407b-9ccd-7ebfacfefb8e",
+              "leftValue": "={{ $json.review_reason }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a27aa2e2-b334-4fe5-a3e0-da70bb35e8a5",
+      "name": "Needs HR Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -880,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "94dc2d8f-2d2f-497c-9220-c89e266276f2",
+                    "leftValue": "={{ $json.leave_type }}",
+                    "rightValue": "Annual",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Annual"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5d0c908b-8a65-46ad-b2c1-59f570c5798e",
+                    "leftValue": "={{ $json.leave_type }}",
+                    "rightValue": "Sick",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sick"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8cef0536-0c00-4f05-ac0b-bed4e435882e",
+                    "leftValue": "={{ $json.leave_type }}",
+                    "rightValue": "Unpaid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Unpaid"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a516af4b-891f-4611-af3c-2b0aad6e5ab6",
+                    "leftValue": "={{ $json.leave_type }}",
+                    "rightValue": "Emergency",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Emergency"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9645fb3e-bc49-4b3d-a6f9-26dafd482b91",
+      "name": "Switch Leave Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -624,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1add7ce7-3d8a-4090-a460-2f6e89de2a72",
+              "name": "request_reference",
+              "value": "={{ $json.request_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "6fda343a-c9f5-4123-8e23-0a28da63b6d6",
+              "name": "employee_name",
+              "value": "={{ $json.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "674504a7-bb2f-4540-8de2-7bf01de613f6",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "887e8afe-6e47-4e72-9862-c4271023e000",
+              "name": "leave_type",
+              "value": "={{ $json.leave_type }}",
+              "type": "string"
+            },
+            {
+              "id": "72108354-589f-42f7-97cb-5d2c6d49805d",
+              "name": "start_date",
+              "value": "={{ $json.start_date }}",
+              "type": "string"
+            },
+            {
+              "id": "8cfea84e-2d88-4c9b-881d-2ee41fcc941e",
+              "name": "end_date",
+              "value": "={{ $json.end_date }}",
+              "type": "string"
+            },
+            {
+              "id": "44a0346b-05fe-4567-bf9d-f0557a44e34b",
+              "name": "leave_days",
+              "value": "={{ $json.leave_days }}",
+              "type": "number"
+            },
+            {
+              "id": "358e2555-8bec-4070-913c-b399896753b6",
+              "name": "annual_balance_before",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "86c8c6ea-3d96-44d3-9eea-6400f1d73713",
+              "name": "annual_balance_after",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "3bf375a6-b633-4c3e-90c7-47c2c431df48",
+              "name": "review_reason",
+              "value": "={{ $json.review_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "2840e67e-da02-432c-9e37-e3104c03ab1b",
+              "name": "request_status",
+              "value": "rejected_insufficient_balance",
+              "type": "string"
+            },
+            {
+              "id": "41b9e653-88d6-46da-822b-f31e50aa0155",
+              "name": "next_step",
+              "value": "Inform employee that the leave balance is insufficient",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9b49ea2b-e11a-4393-8f21-348b16ad349c",
+      "name": "Summary Rejected",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -624,
+        -656
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f77f3c62-43b1-4a5c-b341-399923d8e34e",
+              "name": "request_reference",
+              "value": "={{ $json.request_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "f18fbc6d-2efd-4535-bf64-13c8ea7e709c",
+              "name": "employee_name",
+              "value": "={{ $json.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "fcc5647b-600d-4853-b975-357168ad0b38",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "bdb4c348-6b4c-4348-b5bf-23b8b222c6fd",
+              "name": "leave_type",
+              "value": "={{ $json.leave_type }}",
+              "type": "string"
+            },
+            {
+              "id": "f5e39dd3-48e7-4d25-8c46-57c3649f985f",
+              "name": "start_date",
+              "value": "={{ $json.start_date }}",
+              "type": "string"
+            },
+            {
+              "id": "3f3d6435-a779-4dcf-94de-e0a636096bb4",
+              "name": "end_date",
+              "value": "={{ $json.end_date }}",
+              "type": "string"
+            },
+            {
+              "id": "19c9445a-b75f-4d81-9900-d1f64ab747f4",
+              "name": "leave_days",
+              "value": "={{ $json.leave_days }}",
+              "type": "number"
+            },
+            {
+              "id": "9d39e16e-d941-4fdb-9d07-16f0d2cf2234",
+              "name": "annual_balance_before",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "ba16272e-284d-4b1e-afd7-b149494e9522",
+              "name": "annual_balance_after",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "b17090e2-127b-4f89-a69e-941c8f897e5e",
+              "name": "review_reason",
+              "value": "={{ $json.review_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "bf950cd0-da0c-480f-a92f-c3cc5d713256",
+              "name": "request_status",
+              "value": "manual_review",
+              "type": "string"
+            },
+            {
+              "id": "9f6e9666-4225-4a86-906a-499ffb9a920b",
+              "name": "next_step",
+              "value": "Send request to HR for manual review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "84360b11-b9bd-4167-8060-ca11cbffbc47",
+      "name": "Summary Manual Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8ed03ae-31df-44b8-9d74-8b225376aa3f",
+              "name": "request_reference",
+              "value": "={{ $json.request_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "1828ea73-3f35-4cfc-9ed7-f9c184afc2fc",
+              "name": "employee_name",
+              "value": "={{ $json.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "532494f7-3022-466f-9b8a-9f37459a4254",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "cfc72086-e26a-4096-aece-39d9aaba0e30",
+              "name": "leave_type",
+              "value": "={{ $json.leave_type }}",
+              "type": "string"
+            },
+            {
+              "id": "5a48ae1b-2549-4184-9eba-f082cfd1faa7",
+              "name": "start_date",
+              "value": "={{ $json.start_date }}",
+              "type": "string"
+            },
+            {
+              "id": "950ee51a-fac2-4096-bb35-ba0e65e1a9cf",
+              "name": "end_date",
+              "value": "={{ $json.end_date }}",
+              "type": "string"
+            },
+            {
+              "id": "a736bbe7-afba-4dce-8ca5-d19183b7824c",
+              "name": "leave_days",
+              "value": "={{ $json.leave_days }}",
+              "type": "number"
+            },
+            {
+              "id": "0258777d-ab88-40ab-814c-8a917ef11aa7",
+              "name": "annual_balance_before",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "8d8068c9-7062-4b82-aaf9-804139bcdfa0",
+              "name": "annual_balance_after",
+              "value": "={{ $json.balance_after_request }}",
+              "type": "number"
+            },
+            {
+              "id": "44b69d39-0e2f-4541-9728-3d6022e41381",
+              "name": "review_reason",
+              "value": "={{ $json.review_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "634ba206-c065-4dca-a3c8-051cd29aecaa",
+              "name": "request_status",
+              "value": "approved_annual",
+              "type": "string"
+            },
+            {
+              "id": "30797dda-34ab-494f-8299-f906c9daabe3",
+              "name": "next_step",
+              "value": "Deduct days from balance and notify employee",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "493251e4-7684-4a10-bf20-0ec6db914207",
+      "name": "Summary Approved Annual",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3f359d6d-3b51-443a-80bb-50c7d3deb7e9",
+              "name": "request_reference",
+              "value": "={{ $json.request_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "9ff69b2e-83bf-426d-84a2-158599486d3a",
+              "name": "employee_name",
+              "value": "={{ $json.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "b0f1ec67-be53-43d5-84d5-20c251041c08",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "388baf20-5f39-4fad-9255-586e8cbd063c",
+              "name": "leave_type",
+              "value": "={{ $json.leave_type }}",
+              "type": "string"
+            },
+            {
+              "id": "920d41ab-85e2-423c-be55-e1673fa3d282",
+              "name": "start_date",
+              "value": "={{ $json.start_date }}",
+              "type": "string"
+            },
+            {
+              "id": "d2592b90-3146-401f-89df-d160698fbf7d",
+              "name": "end_date",
+              "value": "={{ $json.end_date }}",
+              "type": "string"
+            },
+            {
+              "id": "f5cf33fb-d434-4530-98ea-d54d17b65f0c",
+              "name": "leave_days",
+              "value": "={{ $json.leave_days }}",
+              "type": "number"
+            },
+            {
+              "id": "4b0d9f64-903a-4fec-92be-d0b139ae7c86",
+              "name": "annual_balance_before",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "5cdf6e19-8c97-4391-ab8d-ba723656f602",
+              "name": "annual_balance_after",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "0f4e5a9b-ed16-4bad-a68d-c7633ac2e09c",
+              "name": "review_reason",
+              "value": "={{ $json.review_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "6a8a1923-6b86-41cd-b688-fed3ab425fc3",
+              "name": "request_status",
+              "value": "approved_sick",
+              "type": "string"
+            },
+            {
+              "id": "21dbaf62-3955-4bad-b92e-a0054873ea87",
+              "name": "next_step",
+              "value": "Record sick leave and notify employee",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a99ba83c-ece0-4333-8807-6e14822f5a7d",
+      "name": "Summary Approved Sick",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a51620ac-41ce-448b-8733-449ee363ce26",
+              "name": "request_reference",
+              "value": "={{ $json.request_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "3a151f5a-a4f7-4024-870c-d742c34993a8",
+              "name": "employee_name",
+              "value": "={{ $json.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "8ba7024f-5d05-4f82-ac79-8e754ced6da7",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "b52f3481-ac81-41e2-be9d-c856fceb0fac",
+              "name": "leave_type",
+              "value": "={{ $json.leave_type }}",
+              "type": "string"
+            },
+            {
+              "id": "ac958cc6-633a-4d9f-b20a-b3f8d0ace90b",
+              "name": "start_date",
+              "value": "={{ $json.start_date }}",
+              "type": "string"
+            },
+            {
+              "id": "61607401-e20e-4541-a27b-ceedc03a50ef",
+              "name": "end_date",
+              "value": "={{ $json.end_date }}",
+              "type": "string"
+            },
+            {
+              "id": "6d73261d-225a-4547-ba4f-5352f0f774e7",
+              "name": "leave_days",
+              "value": "={{ $json.leave_days }}",
+              "type": "number"
+            },
+            {
+              "id": "fa487fc2-b096-495a-8a4d-90cb2fab3d71",
+              "name": "annual_balance_before",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "7070d241-2814-4850-b421-de30fd4890e5",
+              "name": "annual_balance_after",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "5128e661-81e2-4747-8e0d-594926053f85",
+              "name": "review_reason",
+              "value": "={{ $json.review_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "192d5f80-fb6c-40ac-9f3d-6ae6409748a0",
+              "name": "request_status",
+              "value": "pending_manager_approval",
+              "type": "string"
+            },
+            {
+              "id": "25872105-426b-4f17-8239-723f71deed2a",
+              "name": "next_step",
+              "value": "Wait for manager approval",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "477fdcf1-98c4-4ba7-b9ee-01ad0ac910f5",
+      "name": "Summary Pending Unpaid",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7ad723f-c70a-4550-8907-2b4dccbff775",
+              "name": "request_reference",
+              "value": "={{ $json.request_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "8ee38706-840c-4bcc-aecc-ff662aeb411f",
+              "name": "employee_name",
+              "value": "={{ $json.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "f3ed14c4-696f-4f22-a32e-543289d927f4",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "4376591a-275b-44a6-8a3f-59d3d5ee2329",
+              "name": "leave_type",
+              "value": "={{ $json.leave_type }}",
+              "type": "string"
+            },
+            {
+              "id": "a29386f1-691b-4fdb-aa2f-6dd8a69b001e",
+              "name": "start_date",
+              "value": "={{ $json.start_date }}",
+              "type": "string"
+            },
+            {
+              "id": "4bf93736-aa61-40a1-a180-f1eff71c8095",
+              "name": "end_date",
+              "value": "={{ $json.end_date }}",
+              "type": "string"
+            },
+            {
+              "id": "e9a2666c-accd-42f0-b1ca-6f633a02185b",
+              "name": "leave_days",
+              "value": "={{ $json.leave_days }}",
+              "type": "number"
+            },
+            {
+              "id": "4f2b6a59-3f10-4b7f-b2a3-5db03c23be80",
+              "name": "annual_balance_before",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "49b948b6-83f3-4cde-9640-96173a0669ca",
+              "name": "annual_balance_after",
+              "value": "={{ $json.annual_balance_before }}",
+              "type": "number"
+            },
+            {
+              "id": "7998ab96-c405-4b1b-8441-8e479f6d9104",
+              "name": "review_reason",
+              "value": "={{ $json.review_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "3d20e859-d7d5-4c60-b46c-d1d99e93f419",
+              "name": "request_status",
+              "value": "approved_emergency",
+              "type": "string"
+            },
+            {
+              "id": "cc562717-88d7-4cfd-8774-7da9acd87586",
+              "name": "next_step",
+              "value": "Record emergency leave and notify employee",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "746bbe7e-174b-4980-b367-247aa8f8f495",
+      "name": "Summary Approved Emergency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "7ee7662b-7455-494c-af18-cd25216a2965",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        -80,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const item = $input.item.json;\n\nlet hr_priority = 'None';\nif (item.request_status === 'manual_review') {\n  hr_priority = item.review_reason === 'Leave longer than 10 days' ? 'High' : 'Medium';\n}\n\nconst name = item.employee_name;\nconst ref = item.request_reference;\n\nconst messages = {\n  rejected_insufficient_balance: `${name}, your request ${ref} was rejected because your annual leave balance is insufficient.`,\n  manual_review: `${name}, your request ${ref} was sent to HR for manual review.`,\n  approved_annual: `${name}, your request ${ref} is approved and your remaining annual balance is ${item.annual_balance_after} days.`,\n  approved_sick: `${name}, your sick leave request ${ref} is approved.`,\n  pending_manager_approval: `${name}, your unpaid leave request ${ref} is waiting for manager approval.`,\n  approved_emergency: `${name}, your emergency leave request ${ref} is approved.`\n};\n\nreturn {\n  json: {\n    ...item,\n    processed_at: new Date().toISOString(),\n    hr_priority,\n    message_to_employee: messages[item.request_status]\n  }\n};"
+      },
+      "id": "0adb9f3f-8c58-4fde-8d3d-5ae8a6d0da3a",
+      "name": "Final Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        -256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Valid Request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Request?": {
+      "main": [
+        [
+          {
+            "node": "Days Between",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Days Between": {
+      "main": [
+        [
+          {
+            "node": "Calculations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculations": {
+      "main": [
+        [
+          {
+            "node": "Balance OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Balance OK?": {
+      "main": [
+        [
+          {
+            "node": "Needs HR Review?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Summary Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs HR Review?": {
+      "main": [
+        [
+          {
+            "node": "Summary Manual Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch Leave Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Leave Type": {
+      "main": [
+        [
+          {
+            "node": "Summary Approved Annual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Summary Approved Sick",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Summary Pending Unpaid",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Summary Approved Emergency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary Rejected": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary Manual Review": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Summary Approved Annual": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Summary Approved Sick": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Summary Pending Unpaid": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Summary Approved Emergency": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leave Request Form": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "602985e9-0bbe-49f6-84db-0b147f3a5aab",
+  "meta": {
+    "instanceId": "4cb592512392e4422099fd77f9334b33e536979a6a566b86dd600c974f8f7596"
+  },
+  "nodeGroups": [],
+  "id": "bIKADJxaDrgfVJDk",
+  "tags": []
+}

@@ -1,0 +1,675 @@
+{
+  "name": "E-Commerce Order Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "E-Commerce Order",
+        "formDescription": "Submit a new order",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Product",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Laptop"
+                  },
+                  {
+                    "option": "Wireless Headphones"
+                  },
+                  {
+                    "option": "Keyboard"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Quantity",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Unit Price",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Customer Type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Regular"
+                  },
+                  {
+                    "option": "Premium"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Shipping Method",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Standard"
+                  },
+                  {
+                    "option": "Express"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Payment Status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Paid"
+                  },
+                  {
+                    "option": "Pending"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Amount Paid",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a7c0f03b-747e-4c99-b86c-0ec4483ccf69",
+      "name": "Order Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1136,
+        240
+      ],
+      "webhookId": "de2ca96a-9798-451a-b701-effc5181fd19"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "n1",
+              "name": "customer_name",
+              "value": "={{ ($json['Customer Name'] || '').toString().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "n2",
+              "name": "email",
+              "value": "={{ ($json['Email'] || '').toString().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "n3",
+              "name": "product",
+              "value": "={{ $json['Product'] }}",
+              "type": "string"
+            },
+            {
+              "id": "n4",
+              "name": "quantity",
+              "value": "={{ Number($json['Quantity'] || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "n5",
+              "name": "unit_price",
+              "value": "={{ Number($json['Unit Price'] || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "n6",
+              "name": "customer_type",
+              "value": "={{ $json['Customer Type'] }}",
+              "type": "string"
+            },
+            {
+              "id": "n7",
+              "name": "shipping_method",
+              "value": "={{ $json['Shipping Method'] }}",
+              "type": "string"
+            },
+            {
+              "id": "n8",
+              "name": "payment_status",
+              "value": "={{ $json['Payment Status'] }}",
+              "type": "string"
+            },
+            {
+              "id": "n9",
+              "name": "amount_paid",
+              "value": "={{ Number($json['Amount Paid'] || 0) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97802793-5f60-45c3-9a04-9c1d71b97a0e",
+      "name": "Normalize Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -896,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "v2",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "v3",
+              "leftValue": "={{ $json.quantity }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "v4",
+              "leftValue": "={{ $json.unit_price }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8450941a-adc1-443c-bc3e-3d4bf2dc8c61",
+      "name": "Valid Order?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -656,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "i1",
+              "name": "order_status",
+              "value": "invalid_order",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "e0c4647b-7d48-4d91-96e2-d53e2d4754ba",
+      "name": "Invalid Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "subtotal",
+              "value": "={{ $json.quantity * $json.unit_price }}",
+              "type": "number"
+            },
+            {
+              "id": "c2",
+              "name": "discount_rate",
+              "value": "={{ $json.customer_type === 'Premium' ? 0.1 : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "c3",
+              "name": "discount_amount",
+              "value": "={{ $json.quantity * $json.unit_price * ($json.customer_type === 'Premium' ? 0.10 : 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "c4",
+              "name": "shipping_fee",
+              "value": "={{ $json.shipping_method === 'Express' ? 100 : 50 }}",
+              "type": "number"
+            },
+            {
+              "id": "c5",
+              "name": "final_total",
+              "value": "={{ $json.quantity * $json.unit_price - ($json.quantity * $json.unit_price * ($json.customer_type === 'Premium' ? 0.10 : 0)) + ($json.shipping_method === 'Express' ? 100 : 50) }}",
+              "type": "number"
+            },
+            {
+              "id": "c6",
+              "name": "remaining_balance",
+              "value": "={{ Math.max(0, ($json.quantity * $json.unit_price - ($json.quantity * $json.unit_price * ($json.customer_type === 'Premium' ? 0.10 : 0)) + ($json.shipping_method === 'Express' ? 100 : 50)) - $json.amount_paid) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "14615e55-a7b8-47aa-a444-90688e1d9eaf",
+      "name": "Calculate Total",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ $json.payment_status }}",
+              "rightValue": "Paid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "p2",
+              "leftValue": "={{ $json.amount_paid }}",
+              "rightValue": "={{ $json.final_total }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "778fbf36-c79d-4a86-972f-eb179335007c",
+      "name": "Payment Sufficient?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pp1",
+              "name": "order_status",
+              "value": "payment_pending",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "c51942e6-d745-499c-876e-71cfe1a3196a",
+      "name": "Payment Pending Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        64,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "h1",
+              "leftValue": "={{ $json.final_total }}",
+              "rightValue": 5000,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "30b82b3d-62aa-4ae9-953e-e49774005d7f",
+      "name": "High-Value Order?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "order_status",
+              "value": "manual_review",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "baebe464-2dc1-4452-98a9-980a4ca4d91d",
+      "name": "Manual Review Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "s1",
+                    "leftValue": "={{ $json.shipping_method }}",
+                    "rightValue": "Standard",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Standard"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "s2",
+                    "leftValue": "={{ $json.shipping_method }}",
+                    "rightValue": "Express",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Express"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "015555de-1b40-4528-bac9-b82a93ddeb2b",
+      "name": "Shipping Method",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        304,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sf1",
+              "name": "order_status",
+              "value": "standard_fulfillment",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "49d56334-2b0b-4a56-aa02-c5491fda5191",
+      "name": "Standard Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ef1",
+              "name": "order_status",
+              "value": "express_fulfillment",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "131742a7-14e1-4a12-b490-fb6e4bd21286",
+      "name": "Express Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        240
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Order Form": {
+      "main": [
+        [
+          {
+            "node": "Normalize Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Order": {
+      "main": [
+        [
+          {
+            "node": "Valid Order?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Order?": {
+      "main": [
+        [
+          {
+            "node": "Calculate Total",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Total": {
+      "main": [
+        [
+          {
+            "node": "Payment Sufficient?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Sufficient?": {
+      "main": [
+        [
+          {
+            "node": "High-Value Order?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Payment Pending Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-Value Order?": {
+      "main": [
+        [
+          {
+            "node": "Manual Review Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Shipping Method",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shipping Method": {
+      "main": [
+        [
+          {
+            "node": "Standard Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Express Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7bdd4af1-00c0-4d07-8c37-a8c07dfa7ab0",
+  "meta": {
+    "instanceId": "4cb592512392e4422099fd77f9334b33e536979a6a566b86dd600c974f8f7596"
+  },
+  "nodeGroups": [],
+  "id": "8djd69HSr6tLgTih",
+  "tags": []
+}

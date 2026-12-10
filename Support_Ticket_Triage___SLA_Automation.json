@@ -1,0 +1,912 @@
+{
+  "name": "Support Ticket Triage & SLA Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Support Ticket",
+        "formDescription": "Submit a support ticket",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name",
+              "placeholder": "ex.ahmed",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "person@gmail.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Customer Plan",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Free"
+                  },
+                  {
+                    "option": "Pro"
+                  },
+                  {
+                    "option": "Enterprise"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Issue Category",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Billing"
+                  },
+                  {
+                    "option": "Technical"
+                  },
+                  {
+                    "option": "Account"
+                  },
+                  {
+                    "option": "Feature Request"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Severity",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Low"
+                  },
+                  {
+                    "option": "Medium"
+                  },
+                  {
+                    "option": "High"
+                  },
+                  {
+                    "option": "Critical"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Affected Users",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Description",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "072286f2-b699-4fa7-be73-47418abe1e19",
+      "name": "Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1584,
+        240
+      ],
+      "webhookId": "4767d0f5-0876-4700-9505-672cccfbeed0"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5ecd3eb-20bf-4297-a380-2aef7d534aa6",
+              "name": "customer_name",
+              "value": "={{ String($json['Customer Name'] ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "89960bdf-238d-48f0-9f91-6e989bdee848",
+              "name": "email",
+              "value": "={{ String($json['Email'] ?? '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "810f2e61-5dab-48ef-bf49-40118ef9e2e9",
+              "name": "customer_plan",
+              "value": "={{ $json['Customer Plan'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ade4f444-2344-46ca-8131-0ed472b80130",
+              "name": "issue_category",
+              "value": "={{ $json['Issue Category'] }}",
+              "type": "string"
+            },
+            {
+              "id": "941e265c-29ae-4fc2-ae8f-4b95a5956500",
+              "name": "severity",
+              "value": "={{ $json['Severity'] }}",
+              "type": "string"
+            },
+            {
+              "id": "1893230a-8063-451f-b57f-d8e28bdf9705",
+              "name": "affected_users",
+              "value": "={{ Number($json['Affected Users']) }}",
+              "type": "number"
+            },
+            {
+              "id": "99707dbb-1d80-41f3-aa0a-69669bb26669",
+              "name": "description",
+              "value": "={{ String($json['Description'] ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "b7b377a6-888b-48e4-887c-8e6bed9863d4",
+              "name": "ticket_reference",
+              "value": "={{ 'TKT-' + $now.toFormat('yyyyMMdd') + '-' + Math.floor(1000 + Math.random() * 9000) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "66e3d57e-1451-4ab7-8b89-61691bc892ba",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1360,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f235d3e-ae78-4fe4-9f77-bb687fad49d8",
+              "leftValue": "={{ $json.customer_name }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a1b94577-c54b-46b1-8fe8-cb86cc6c33e3",
+              "leftValue": "={{ $json.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "rightValue": "@"
+            },
+            {
+              "id": "64186b9c-6308-4e5e-8096-b74601fb94d5",
+              "leftValue": "={{ $json.description.length }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              },
+              "rightValue": 20
+            },
+            {
+              "id": "b2d24f76-1211-4f3d-b1cb-792c347305c2",
+              "leftValue": "={{ $json.affected_users }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              },
+              "rightValue": 1
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "973af356-a35a-440e-b5b5-26c2b05cc905",
+      "name": "Valid Ticket?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1136,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Invalid ticket ' + $json.ticket_reference + '. Failed fields: ' + [!$json.customer_name ? 'customer_name (empty)' : null,!String($json.email).includes('@') ? 'email (missing @)' : null,String($json.description).length < 50 ? 'description (under 20 characters)' : null,!($json.affected_users >= 1) ? 'affected_users (must be 1 or more)' : null].filter(Boolean).join(', ') }}"
+      },
+      "id": "99f8f443-38a7-4b16-81a9-08c3fe910d71",
+      "name": "Stop And Error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b184b3c-a321-46ba-84bf-9ba6453813b0",
+              "name": "sla_hours",
+              "value": "={{ ({Critical:4,High:8,Medium:24,Low:72}[$json.severity] * {Enterprise:0.5,Pro:0.75,Free:1}[$json.customer_plan]) }}",
+              "type": "number"
+            },
+            {
+              "id": "bc514556-6dec-4422-a4f2-8efd64bf2c35",
+              "name": "due_date",
+              "value": "={{ $now.plus({ hours: ({Critical:4,High:8,Medium:24,Low:72}[$json.severity] * {Enterprise:0.5,Pro:0.75,Free:1}[$json.customer_plan]) }).toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5eb90470-5cc9-4461-a6b2-3ed6fc25b3da",
+      "name": "SLA",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -896,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const d = $json;\nconst sev = { Low: 10, Medium: 20, High: 30, Critical: 40 }[d.severity] ?? 0;\nconst plan = { Free: 0, Pro: 10, Enterprise: 20 }[d.customer_plan] ?? 0;\nconst n = Number(d.affected_users);\nconst users = n > 50 ? 20 : n >= 11 ? 10 : n >= 2 ? 5 : 0;\n\nconst text = String(d.description || '').toLowerCase();\nconst keywords = ['outage', 'data loss', 'security', 'cannot login', 'payment failed', 'system down'];\nconst matched_keywords = keywords.filter(k => text.includes(k));\nconst keywordPoints = Math.min(matched_keywords.length * 10, 20);\n\nconst priority_score = sev + plan + users + keywordPoints;\nconst security_flag = matched_keywords.includes('security');\n\nreturn { json: { ...d, priority_score, matched_keywords, security_flag } };"
+      },
+      "id": "a93ffeee-882e-4894-be00-8ffa523b9e38",
+      "name": "Priority Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69646f35-a830-4cdc-8ea5-7210984c7ac9",
+              "name": "priority_level",
+              "value": "={{ $json.priority_score >= 80 ? 'P1' : $json.priority_score >= 60 ? 'P2' : $json.priority_score >= 40 ? 'P3' : 'P4' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5c3b6a7a-9c12-42d0-a2be-17fac2e0f079",
+      "name": "Priority Level",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f5378755-49a7-45b3-b49d-5702e3d10b9c",
+              "leftValue": "={{ $json.priority_level }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "P1"
+            },
+            {
+              "id": "aa29bf60-d226-4f66-82c1-a5be135cd894",
+              "leftValue": "={{ $json.security_flag }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "52b89e76-1708-4ed0-82ba-3883a88dea2d",
+      "name": "Needs Escalation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ad2d0c5f-6c46-4e81-8601-b56b30af1aa7",
+              "name": "routed_to",
+              "value": "support_manager",
+              "type": "string"
+            },
+            {
+              "id": "feaf63b4-7bf0-4285-8e4d-151d1669f3b1",
+              "name": "ticket_status",
+              "value": "escalated",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "9437fe18-5c99-4834-af2a-bcb66a071a97",
+      "name": "Escalated",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1daf3700-a8da-40ef-aeab-14588ebc7998",
+                    "leftValue": "={{ $json.issue_category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "Billing"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Billing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c2afce8-e0df-4ae3-98ac-e1c093b3b238",
+                    "leftValue": "={{ $json.issue_category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "Technical"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Technical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f9c27eee-a35e-44bf-88d6-b17141dc15c0",
+                    "leftValue": "={{ $json.issue_category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "Account"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Account"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6050c493-52e6-4ba1-8fed-4ba4f4671ca4",
+                    "leftValue": "={{ $json.issue_category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "Feature Request"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Feature Request"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2b9295c-bc39-426f-afd6-e5a93c96d253",
+      "name": "Issue Category",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa643ed6-5113-494c-b634-ed3dd82edff9",
+              "name": "routed_to",
+              "value": "billing_team",
+              "type": "string"
+            },
+            {
+              "id": "860b8ee8-597f-4615-b39e-ced86bf8bf82",
+              "name": "ticket_status",
+              "value": "queued",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "40d51bfe-0d53-41cb-a813-2d33467fa139",
+      "name": "Route Billing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9ac2bfb1-3bd1-4f89-8cda-b2c99042c9ac",
+              "name": "routed_to",
+              "value": "technical_support",
+              "type": "string"
+            },
+            {
+              "id": "fabf43b8-ffa5-40c6-aac8-f9b514da8547",
+              "name": "ticket_status",
+              "value": "queued",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2f02c173-2bc6-43e9-9843-77cfe03316e2",
+      "name": "Route Technical",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2dbc901d-8ece-442e-8c3b-2037b5fe29d6",
+              "name": "routed_to",
+              "value": "account_team",
+              "type": "string"
+            },
+            {
+              "id": "2faea8e0-5ed4-4e94-a45f-e6797d0fd622",
+              "name": "ticket_status",
+              "value": "queued",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "bebc475c-f6f9-4960-b082-63f1d5212a51",
+      "name": "Route Account",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9f05269-370b-4d2e-99ee-02e8166cdc90",
+              "name": "routed_to",
+              "value": "product_team",
+              "type": "string"
+            },
+            {
+              "id": "5f8cd40f-26b1-4743-9f33-c52f7c92e89e",
+              "name": "ticket_status",
+              "value": "queued",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "51db2b01-1ff9-4b1f-85db-d5f871e79298",
+      "name": "Route Feature Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c31a780-f1f9-48e4-a915-228007b99db7",
+              "name": "ticket_reference",
+              "value": "={{ $json.ticket_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "dd0bae5e-e9ff-478c-81be-817e1e08ae66",
+              "name": "customer_name",
+              "value": "={{ $json.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "61e8e713-95f0-4797-8c43-f89fd5487516",
+              "name": "customer_plan",
+              "value": "={{ $json.customer_plan }}",
+              "type": "string"
+            },
+            {
+              "id": "dcddbc20-9043-4f2b-8183-96fe3b3feed4",
+              "name": "issue_category",
+              "value": "={{ $json.issue_category }}",
+              "type": "string"
+            },
+            {
+              "id": "6e5cc34f-d2ec-48d3-b067-49cc06c1b8d4",
+              "name": "severity",
+              "value": "={{ $json.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "6df522f9-756e-4733-aa38-b1d047647428",
+              "name": "affected_users",
+              "value": "={{ $json.affected_users }}",
+              "type": "number"
+            },
+            {
+              "id": "346d3f1c-e05a-4b44-a9ae-c0bbeef3cd85",
+              "name": "priority_score",
+              "value": "={{ $json.priority_score }}",
+              "type": "number"
+            },
+            {
+              "id": "38e422f8-61bd-49f9-97bc-ea08d082495f",
+              "name": "priority_level",
+              "value": "={{ $json.priority_level }}",
+              "type": "string"
+            },
+            {
+              "id": "a29de3de-2ed3-4450-9ca6-47f0180d7cb0",
+              "name": "matched_keywords",
+              "value": "={{ $json.matched_keywords }}",
+              "type": "array"
+            },
+            {
+              "id": "42d10983-eb4f-4496-b89a-8f86808dedfd",
+              "name": "sla_hours",
+              "value": "={{ $json.sla_hours }}",
+              "type": "number"
+            },
+            {
+              "id": "7357107e-0229-400e-b32e-26fed2f004b2",
+              "name": "due_date",
+              "value": "={{ $json.due_date }}",
+              "type": "string"
+            },
+            {
+              "id": "012fad28-2db5-4b24-ab34-415585df06df",
+              "name": "routed_to",
+              "value": "={{ $json.routed_to }}",
+              "type": "string"
+            },
+            {
+              "id": "f2e2f17d-552e-419d-bc97-3046d74a9d0d",
+              "name": "ticket_status",
+              "value": "={{ $json.ticket_status }}",
+              "type": "string"
+            },
+            {
+              "id": "2a2efdda-2995-4592-b8b0-4fc1ac2dc7c1",
+              "name": "next_step",
+              "value": "={{ $json.ticket_status === 'escalated' ? 'Escalate now: ' + $json.routed_to + ' must respond before ' + $json.due_date : 'Queued for ' + $json.routed_to + ': respond before ' + $json.due_date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "90c5f877-aaa7-4a1a-97ab-e899324378b7",
+      "name": "Final Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        144
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Valid Ticket?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Ticket?": {
+      "main": [
+        [
+          {
+            "node": "SLA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop And Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SLA": {
+      "main": [
+        [
+          {
+            "node": "Priority Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Priority Score": {
+      "main": [
+        [
+          {
+            "node": "Priority Level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Priority Level": {
+      "main": [
+        [
+          {
+            "node": "Needs Escalation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Escalation?": {
+      "main": [
+        [
+          {
+            "node": "Escalated",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Issue Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalated": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue Category": {
+      "main": [
+        [
+          {
+            "node": "Route Billing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route Technical",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route Account",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route Feature Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Billing": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Technical": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Account": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Feature Request": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ac3929d7-6047-4689-8239-6e390e2b86e8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cb592512392e4422099fd77f9334b33e536979a6a566b86dd600c974f8f7596"
+  },
+  "nodeGroups": [],
+  "id": "frINtxYMEghaJ1gL",
+  "tags": []
+}

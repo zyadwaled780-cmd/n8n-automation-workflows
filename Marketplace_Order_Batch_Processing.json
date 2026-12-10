@@ -1,0 +1,1113 @@
+{
+  "name": "Marketplace Order Batch Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "order-batch",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5c5abc94-8b34-4d07-9a39-7a9bcce346c1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2432,
+        432
+      ],
+      "webhookId": "order-batch-webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.headers['x-api-key'] || '' }}",
+              "rightValue": "store-demo-key",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ace5a0e3-6365-4feb-9470-a189b8307a69",
+      "name": "API Key Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2208,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2",
+              "name": "status",
+              "value": "unauthorized",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "message",
+              "value": "Invalid or missing x-api-key header",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11fb98f7-e8c3-476f-9002-66766073210a",
+      "name": "Unauthorized Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2000,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "d3a80ea1-ef6b-457e-8459-ea72fd3f8092",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1776,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c4",
+              "leftValue": "={{ Array.isArray($json.body.orders) && $json.body.orders.some(o => o.marketplace_status === 'confirmed') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "84ef1468-faec-4782-a875-18a9338137fa",
+      "name": "Batch Has Confirmed Orders?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2000,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Batch {{ $json.body.batch_id }} has no confirmed orders (orders is empty, missing, or all cancelled)"
+      },
+      "id": "b322c58a-2e6a-46c3-a7fe-09ba4516a2c1",
+      "name": "No Confirmed Orders Error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -1776,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.orders",
+        "options": {}
+      },
+      "id": "29a9499e-7816-4e42-bc72-288e60860520",
+      "name": "Split Out Orders",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1776,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5",
+              "leftValue": "={{ $json.marketplace_status }}",
+              "rightValue": "confirmed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ef8896fa-be7d-4a4f-add5-cbacd0961a26",
+      "name": "Filter Confirmed",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1552,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "order_id",
+        "options": {}
+      },
+      "id": "892b69f3-a3cf-4ced-821d-01f9cf7f8b08",
+      "name": "Remove Duplicates",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -1328,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6",
+              "name": "customer_name",
+              "value": "={{ String($json.customer_name ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "c7",
+              "name": "email",
+              "value": "={{ String($json.email ?? '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "c8",
+              "name": "payment_status",
+              "value": "={{ String($json.payment_status ?? '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "c9",
+              "name": "quantity",
+              "value": "={{ Number($json.quantity) }}",
+              "type": "number"
+            },
+            {
+              "id": "c10",
+              "name": "unit_price",
+              "value": "={{ Number($json.unit_price) }}",
+              "type": "number"
+            },
+            {
+              "id": "c11",
+              "name": "amount_paid",
+              "value": "={{ Number($json.amount_paid) }}",
+              "type": "number"
+            },
+            {
+              "id": "c12",
+              "name": "order_date",
+              "value": "={{ String($json.order_date).slice(0,10) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "483433c4-fc52-4adb-8298-a016c8551009",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1120,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c13",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c14",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c15",
+              "leftValue": "={{ $json.quantity }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "c16",
+              "leftValue": "={{ $json.unit_price }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "180f3584-6f20-41cf-a9e0-928ceca16e47",
+      "name": "Valid Order?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -896,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c17",
+              "name": "order_status",
+              "value": "invalid_order",
+              "type": "string"
+            },
+            {
+              "id": "c18",
+              "name": "final_total",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "c19",
+              "name": "reason",
+              "value": "={{ [ !$json.customer_name ? 'missing customer name' : null, !String($json.email).includes('@') ? 'invalid email' : null, !($json.quantity > 0) ? 'quantity must be greater than 0' : null, !($json.unit_price > 0) ? 'unit price must be greater than 0' : null ].filter(Boolean).join('; ') }}",
+              "type": "string"
+            },
+            {
+              "id": "c20",
+              "name": "next_step",
+              "value": "Ask the marketplace to correct and resend this order",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "06808021-d3d8-4b2e-bb04-4cc04fcf838d",
+      "name": "Invalid Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "outputFieldName": "expected_delivery_date",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "id": "7eac1f4c-d418-4bdb-a701-1a8845271051",
+      "name": "Add Delivery Days",
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c21",
+              "name": "expected_delivery_date",
+              "value": "={{ String($json.expected_delivery_date).slice(0,10) }}",
+              "type": "string"
+            },
+            {
+              "id": "c22",
+              "name": "subtotal",
+              "value": "={{ $json.quantity * $json.unit_price }}",
+              "type": "number"
+            },
+            {
+              "id": "c23",
+              "name": "shipping_fee",
+              "value": "={{ String($json.shipping_method).toLowerCase() === 'express' ? 100 : 50 }}",
+              "type": "number"
+            },
+            {
+              "id": "c24",
+              "name": "vat_amount",
+              "value": "={{ Math.round($json.quantity * $json.unit_price * 0.14 * 100) / 100 }}",
+              "type": "number"
+            },
+            {
+              "id": "c25",
+              "name": "final_total",
+              "value": "={{ Math.round(($json.quantity * $json.unit_price + Math.round($json.quantity * $json.unit_price * 0.14 * 100) / 100 + (String($json.shipping_method).toLowerCase() === 'express' ? 100 : 50)) * 100) / 100 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "dfd6e720-aad3-4de2-9757-70867a64f8ab",
+      "name": "Calculations",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst perEmail = {};\nfor (const item of items) {\n  const e = item.json.email;\n  perEmail[e] = (perEmail[e] || 0) + 1;\n}\nreturn items.map(item => {\n  const d = item.json;\n  const payment_issue = d.payment_status !== 'paid' || d.amount_paid < d.final_total;\n  const orders_in_batch = perEmail[d.email];\n  const express = String(d.shipping_method).toLowerCase() === 'express';\n  let risk_score = 0;\n  if (payment_issue) risk_score += 30;\n  if (d.final_total > 20000) risk_score += 30;\n  if (orders_in_batch >= 3) risk_score += 30;\n  if (express && d.final_total > 10000) risk_score += 15;\n  const risk_level = risk_score >= 60 ? 'high' : risk_score >= 30 ? 'medium' : 'low';\n  return { json: { ...d, payment_issue, orders_in_batch, risk_score, risk_level } };\n});"
+      },
+      "id": "f174b44b-f76f-47a3-bffc-7f4c0701739a",
+      "name": "Risk Scoring",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c26",
+                    "leftValue": "={{ $json.risk_level }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "manual_review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c27",
+                    "leftValue": "={{ $json.payment_issue }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "payment_followup"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c28",
+                    "leftValue": "={{ String($json.shipping_method).toLowerCase() }}",
+                    "rightValue": "express",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "express_fulfillment"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "standard_fulfillment"
+        }
+      },
+      "id": "84e31ba1-68a5-4ce7-a3d7-4e9cfdd204a7",
+      "name": "Route Order",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -16,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c29",
+              "name": "order_status",
+              "value": "manual_review",
+              "type": "string"
+            },
+            {
+              "id": "c30",
+              "name": "reason",
+              "value": "=Risk score {{ $json.risk_score }} ({{ $json.risk_level }})",
+              "type": "string"
+            },
+            {
+              "id": "c31",
+              "name": "next_step",
+              "value": "Hold the order and send it to a human reviewer",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "8e675b26-db49-4ece-8236-6c2601218b10",
+      "name": "Set Manual Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c32",
+              "name": "order_status",
+              "value": "payment_followup",
+              "type": "string"
+            },
+            {
+              "id": "c33",
+              "name": "reason",
+              "value": "={{ $json.payment_status !== 'paid' ? 'Payment status is ' + $json.payment_status : 'Paid ' + $json.amount_paid + ' of ' + $json.final_total }}",
+              "type": "string"
+            },
+            {
+              "id": "c34",
+              "name": "next_step",
+              "value": "Contact the customer to complete payment",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "72cbafec-cab4-4f7e-bcfa-b6c03c2f7074",
+      "name": "Set Payment Followup",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c35",
+              "name": "order_status",
+              "value": "express_fulfillment",
+              "type": "string"
+            },
+            {
+              "id": "c36",
+              "name": "reason",
+              "value": "=Express shipping, risk score {{ $json.risk_score }} ({{ $json.risk_level }})",
+              "type": "string"
+            },
+            {
+              "id": "c37",
+              "name": "next_step",
+              "value": "=Ship with priority; delivery by {{ $json.expected_delivery_date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fcbd71ee-81c9-4620-b2d7-d517ed41565d",
+      "name": "Set Express Fulfillment",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c38",
+              "name": "order_status",
+              "value": "standard_fulfillment",
+              "type": "string"
+            },
+            {
+              "id": "c39",
+              "name": "reason",
+              "value": "=Standard shipping, risk score {{ $json.risk_score }} ({{ $json.risk_level }})",
+              "type": "string"
+            },
+            {
+              "id": "c40",
+              "name": "next_step",
+              "value": "=Ship normally; delivery by {{ $json.expected_delivery_date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b56967cc-8030-44ff-9f09-4d0bb33382d7",
+      "name": "Set Standard Fulfillment",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "id": "974120eb-69a3-4c6b-bfc1-a2d35614570c",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "order_id"
+            },
+            {
+              "aggregation": "sum",
+              "field": "final_total"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "order_status",
+        "options": {}
+      },
+      "id": "b1402be4-fcaf-418c-8148-d12ffc774a82",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "status_summary",
+        "options": {}
+      },
+      "id": "4acafc49-0a68-406a-8202-79ad31bad92b",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        912,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c41",
+              "name": "batch_id",
+              "value": "={{ $('Webhook').first().json.body.batch_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c42",
+              "name": "orders_received",
+              "value": "={{ $('Webhook').first().json.body.orders.length }}",
+              "type": "number"
+            },
+            {
+              "id": "c43",
+              "name": "cancelled_ignored",
+              "value": "={{ $('Webhook').first().json.body.orders.length - $('Filter Confirmed').all().length }}",
+              "type": "number"
+            },
+            {
+              "id": "c44",
+              "name": "duplicates_removed",
+              "value": "={{ $('Filter Confirmed').all().length - $('Remove Duplicates').all().length }}",
+              "type": "number"
+            },
+            {
+              "id": "c45",
+              "name": "orders_processed",
+              "value": "={{ $('Merge').all().length }}",
+              "type": "number"
+            },
+            {
+              "id": "c46",
+              "name": "status_summary",
+              "value": "={{ $json.status_summary }}",
+              "type": "array"
+            },
+            {
+              "id": "c47",
+              "name": "needs_attention",
+              "value": "={{ $('Merge').all().map(i => i.json).filter(o => ['manual_review','payment_followup','invalid_order'].includes(o.order_status)).map(o => ({ order_id: o.order_id, status: o.order_status, reason: o.reason })) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f590c4fa-6508-403a-98f9-cd61cfe21dcb",
+      "name": "Build Batch Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "74626334-9c1e-4bb7-9559-29d6008061e0",
+      "name": "Respond 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1360,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "API Key Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Key Valid?": {
+      "main": [
+        [
+          {
+            "node": "Batch Has Confirmed Orders?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unauthorized Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unauthorized Response": {
+      "main": [
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Has Confirmed Orders?": {
+      "main": [
+        [
+          {
+            "node": "Split Out Orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Confirmed Orders Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Orders": {
+      "main": [
+        [
+          {
+            "node": "Filter Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Confirmed": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Valid Order?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Order?": {
+      "main": [
+        [
+          {
+            "node": "Add Delivery Days",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Delivery Days": {
+      "main": [
+        [
+          {
+            "node": "Calculations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculations": {
+      "main": [
+        [
+          {
+            "node": "Risk Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Risk Scoring": {
+      "main": [
+        [
+          {
+            "node": "Route Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Order": {
+      "main": [
+        [
+          {
+            "node": "Set Manual Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Payment Followup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Express Fulfillment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Standard Fulfillment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Manual Review": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Set Payment Followup": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Set Express Fulfillment": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Set Standard Fulfillment": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Invalid Order": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Build Batch Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Batch Result": {
+      "main": [
+        [
+          {
+            "node": "Respond 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "19657371-f7af-4fca-84c5-7adffd233d88",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cb592512392e4422099fd77f9334b33e536979a6a566b86dd600c974f8f7596"
+  },
+  "nodeGroups": [],
+  "id": "IWMVoum2svoHZJLX",
+  "tags": []
+}
